@@ -3,7 +3,7 @@ Contributors: gtmserver,bukashk0zzz
 Tags: google tag manager, google tag manager server side, gtm, gtm server side, tag manager, tagmanager, analytics, google, serverside, server-side, gtag
 Requires at least: 5.2.0
 Tested up to: 7.1.0
-Stable tag: 2.3.12
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -60,6 +60,14 @@ Yes, please refer to the blog post on how to setup <a href="https://stape.io/blo
 
 Yes. <a href="https://stape.io/blog/how-to-set-up-facebook-conversion-api">How to Setup Facebook Conversion API</a>.
 
+= Does the plugin clear page caches after I change a domain's settings? =
+
+When you save a change to "Use multiple domains" or to a domain row, the plugin clears the page cache of WP Super Cache, WP Rocket, LiteSpeed Cache and W3 Total Cache, whichever are active, so every domain serves its new setup. A save that changes only the DEFAULT row clears nothing. Three cases need you:
+
+* Cloudflare: the plugin never purges Cloudflare, because the Cloudflare plugin can only purge your whole zone. If Cloudflare caches your pages (APO or a Cache Everything rule), purge it by hand after you change a domain row. One exception: when WP Rocket's own Cloudflare add-on is connected and your zone has a Cache Everything page rule, WP Rocket purges your whole Cloudflare zone each time its cache is cleared, this purge included.
+* W3 Total Cache: with Page Cache on, it redirects every domain other than your Site Address to that address, so a language domain never shows its own setup. Turn on "Cache alias hostnames" under Performance > Page Cache > Advanced and list your language domains in "Additional home URLs".
+* WP Rocket: it caches a domain only when it has a config file for it in `wp-content/wp-rocket-config/`. It writes those for your Site Address and for the language domains of the translation plugins it supports. A domain without one still gets its own setup, but uncached; to cache it, add its config file with WP Rocket's `rocket_config_files_path` filter.
+
 == Screenshots ==
 
 1. General plugin settings.
@@ -68,6 +76,15 @@ Yes. <a href="https://stape.io/blog/how-to-set-up-facebook-conversion-api">How t
 4. Menu item in the settings panel.
 
 == Changelog ==
+
+= 2.4.0 =
+* New (Beta): "Use multiple domains" on the General tab. A site that serves languages on their own domains through WPML, Polylang or TranslatePress can give each domain its own Web GTM ID, Server GTM container URL, Stape container ID and Cookie Keeper. Domains are listed automatically from the multilingual plugin. Off by default; a domain left empty, and every domain while the setting is off, keeps the site's main setup.
+* New: with multiple domains on, each domain gets its own custom loader, disguised GTM ID and identifier, and its _sbp cookie on its own domain. A loader error shows in that domain's row only.
+* New: with Same Origin on, GTM loads through the proxy path on every listed domain, and the domains table tests the proxy on each domain.
+* New: placement "Update existing web GTM script" (GTM4WP) uses the visitor's domain setup.
+* New: after a multiple-domains change, the plugin purges WP Super Cache, WP Rocket, LiteSpeed Cache and W3 Total Cache, so no domain keeps a cached page with another domain's snippet. The Cloudflare zone is not purged.
+* Same Origin is no longer marked Beta.
+* Fixed the Same Origin proxy path answering 404, so GTM did not load, after Same Origin was saved for the first time on a site. Until now it took a second save or re-saving the permalinks.
 
 = 2.3.12 =
 * New: a view_item event is pushed when the shopper picks a variation on a variable product page, with the chosen variation as the item.
